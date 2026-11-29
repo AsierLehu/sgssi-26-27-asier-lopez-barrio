@@ -89,9 +89,15 @@ python -m pytest
 
 > ¿Qué comprueba la prueba y qué información ofrece si falla?
 
+La prueba comprueba que `GET /` devuelve el estado HTTP `200` y el JSON esperado. Si falla, indica el valor esperado y el obtenido, además del punto concreto de la comprobación que no se cumple.
+
 > ¿Por qué instalamos las dependencias en un entorno virtual?
 
+Porque aísla los paquetes del proyecto y evita conflictos con las dependencias del sistema o de otros proyectos.
+
 > ¿Qué diferencia hay entre las dependencias de la aplicación y las herramientas de desarrollo?
+
+Las dependencias de la aplicación son necesarias para que esta funcione, como Flask. Las herramientas de desarrollo se usan para comprobar o mantener el proyecto, como pytest, Bandit y pip-audit.
 
 ## Analizar el código y las dependencias
 
@@ -111,9 +117,15 @@ Si una herramienta informa de hallazgos, lee el detalle, identifica el archivo o
 
 > ¿Qué tipo de problemas puede encontrar Bandit? ¿Qué problemas no puede descartar?
 
+Bandit puede detectar patrones potencialmente inseguros en el código, como contraseñas codificadas, uso inseguro de funciones o módulos y permisos excesivos. 
+
 > ¿Por qué una prueba correcta no demuestra por sí sola que la aplicación sea segura?
 
+Porque una prueba solo comprueba los casos que contempla. La aplicación puede contener otros errores no probados, vulnerabilidades en dependencias o fallos de seguridad no cubiertos por esos tests.
+
 > ¿Qué información necesitas para decidir cómo responder a una vulnerabilidad de una dependencia?
+
+Se necesita conocer el paquete y la versión afectada, la vulnerabilidad y su severidad, si existe una versión corregida, cómo se usa el paquete en la aplicación y si la instalación es vulnerable o está dentro de un contexto que reduce o aumenta el riesgo.
 
 ## Construir y ejecutar un contenedor
 
@@ -150,11 +162,21 @@ Visita <http://127.0.0.1:5000/> y detén el contenedor con `Ctrl+C`.
 
 > ¿Qué instrucciones del Dockerfile instalan la dependencia y copian el código?
 
+`COPY requirements.txt .` copia el archivo de dependencias y `RUN python -m pip install --no-cache-dir -r requirements.txt` las instala. Después, `COPY app.py .` copia el código de la aplicación.
+
 > ¿Qué usuario ejecuta la aplicación dentro del contenedor?
+
+La aplicación se ejecuta con el usuario no privilegiado cuyo UID es `10001`, definido por `USER 10001`.
 
 > ¿Por qué el puerto se publica en `127.0.0.1` y no en todas las interfaces de red?
 
+Porque `127.0.0.1` limita el acceso a la máquina local, reduciendo la exposición del servicio frente a otros equipos o redes.
+
 > ¿Qué riesgos introduce incluir credenciales o archivos innecesarios en la imagen?
+
+Las credenciales podrían quedar visibles en la imagen y ser extraídas por cualquiera con acceso a ella. Los archivos innecesarios aumentan el tamaño de la imagen y amplían su superficie de ataque al incluir más datos o herramientas potencialmente sensibles.
+
+-------
 
 Como comprobación adicional, puedes analizar la imagen con [Trivy](https://trivy.dev/). Para instalarlo, seguir las [instrucciones](https://trivy.dev/docs/latest/getting-started/installation/#debianubuntu-official):
 
@@ -230,11 +252,19 @@ Consulta la pestaña **Actions** del repositorio y comprueba el resultado de cad
 
 > ¿En qué eventos se ejecuta este flujo de trabajo?
 
+Se ejecuta automáticamente en cada `push` a cualquier rama y al abrir o actualizar una solicitud de extracción (`pull_request`).
+
 > ¿Qué sucede con el flujo si una prueba o un análisis falla? (Prueba cambiando el test)
 
->  ¿Por qué el workflow declara `contents: read` en vez de conceder permisos amplios?
+El paso que falla termina con error y marca el workflow como fallido, por lo que no se considera superado. Los pasos posteriores pueden ejecutarse o omitir, según su configuración, pero el control impide aceptar el cambio con ese problema.
+
+> ¿Por qué el workflow declara `contents: read` en vez de conceder permisos amplios?
+
+Porque solo necesita leer el repositorio y descargar el código con `actions/checkout`. Conceder solo lectura aplica el principio de mínimo privilegio y reduce los daños si el workflow o una acción se ve comprometida.
 
 > ¿Qué controles añadirías para comprobar secretos o analizar la imagen construida?
+
+Añadiría un escáner de secretos, como Gitleaks o TruffleHog, y una etapa posterior a la construcción que ejecutara Trivy sobre la imagen para comprobar vulnerabilidades en el sistema operativo y las dependencias.
 
 ## Mejora continua
 
