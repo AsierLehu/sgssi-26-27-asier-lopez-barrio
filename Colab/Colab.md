@@ -37,8 +37,10 @@ print("Hi Colab World")
 Añade una celda de texto.
 
 > ¿Qué diferencia existe entre una celda de código y una celda de texto?
+La de código es ejecutable
 
 > ¿Qué ocurre si ejecutas varias veces la misma celda?
+Se ejecuta varias veces-
 
 ### Conocer el entorno de ejecución
 
@@ -64,8 +66,10 @@ Comprueba el contenido del directorio actual:
 ```
 
 > ¿Dónde se ejecuta realmente el código?
+El código se ejecuta en una máquina virtual remota proporcionada por Google, no directamente en el ordenador local. En esta sesión, el entorno utiliza Linux (`Linux-6.6.159+-x86_64-with-glibc2.39`) y el kernel encargado de ejecutar el notebook está en ese servidor.
 
 > ¿Qué diferencia existe entre tu ordenador local y el entorno de ejecución de Colab?
+Las celdas se ejecutan en una máquina virtual remota de Google, que dispone de recursos como CPU, memoria, disco. Además, ese entorno es temporal: los archivos no persistentes se pueden perder al reiniciar o desconectar el entorno.
 
 ### Trabajar con datos
 
@@ -98,8 +102,15 @@ df.describe()
 ```
 
 > ¿Cuántas filas y columnas contiene el conjunto de datos?
+150 filas y 5 columnas. 
 
 > ¿Qué representa cada columna?
+- `sepal_length`: longitud del sépalo en centímetros.
+- `sepal_width`: anchura del sépalo en centímetros.
+- `petal_length`: longitud del pétalo en centímetros.
+- `petal_width`: anchura del pétalo en centímetros.
+- `species`: especie de la flor (`setosa`, `versicolor` o `virginica`).
+
 
 ### Visualizar los datos
 
@@ -118,8 +129,10 @@ plt.show()
 ```
 
 > ¿Se distinguen visualmente las diferentes especies?
+Sí. Se observan diferencias claras entre las tres especies. En especial, los puntos de `setosa` forman un grupo muy separado del resto, principalmente por sus pétalos pequeños. `versicolor` y `virginica` se solapan parcialmente, aunque se distinguen mejor en las gráficas relacionadas con el largo y ancho del pétalo.
 
 > ¿Qué variables parecen más útiles para clasificarlas?
+Las variables más útiles son `petal_length` y `petal_width`, ya que muestran una separación mayor entre las especies. Las variables del sépalo también aportan información, pero permiten distinguir menos claramente `versicolor` de `virginica`.
 
 ### Entrenar un modelo de Machine Learning
 
@@ -171,6 +184,7 @@ accuracy_score(y_test, predictions)
 > ¿Qué significa la precisión obtenida?
 
 > ¿Es suficiente una precisión elevada para confiar plenamente en el modelo?
+No, se puede deber a un overfitting
 
 ### Interpretar el modelo
 
@@ -204,6 +218,7 @@ O descarga el notebook: File; Download; Download .ipynb
 Sube el notebook a tu repositorio de GitHub.
 
 > ¿Qué ventajas tiene almacenar el notebook bajo control de versiones?
+Permite conservar el historial de cambios, colaborar y recuperar versiones anteriores si es necesario.
 
 ### Seguridad en Machine Learning
 
@@ -228,8 +243,10 @@ df_poisoned.head(15)
 ```
 
 > ¿Qué efecto puede tener modificar etiquetas de entrenamiento?
+Puede engañar al modelo para que aprenda patrones incorrectos y empeore sus predicciones.
 
 > ¿Por qué es importante verificar el origen y calidad de los datos?
+Porque unos datos incorrectos, manipulados o poco fiables pueden introducir errores y vulnerabilidades en el modelo.
 
 #### Modelos con sesgos
 
@@ -240,7 +257,9 @@ df["species"].value_counts()
 ```
 
 > ¿Qué problemas podrían aparecer si una clase estuviera muy poco representada?
+El modelo podría ignorarla o aprenderla mal, aumentando los errores y sesgos hacia las clases mayoritarias.
 
 > ¿Cómo afectaría esto a la calidad de las predicciones?
+La precisión global podría parecer alta, pero las predicciones serían poco fiables para la clase minoritaria.
 
 
