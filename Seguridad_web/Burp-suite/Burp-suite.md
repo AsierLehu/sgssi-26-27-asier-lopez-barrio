@@ -12,7 +12,12 @@ Burp suite es una herramienta de pen-testing para realizar ataques a sistemas we
 
 Para instalar BurpSuite, bajar el [instalador]((https://portswigger.net/burp/communitydownload)) y ejecutarlo. Elegir "community edition". Lanzar Burp Suite con buscador de aplicaciones.  
 
+
 Ir a (http://localhost:8080/) y descargar certificado ("CA certificate"). Para añadir el certificado en Firefox, ir a Ajustes; Privacidad & Seguridad; Seguridad de la conexión y del software; Administrador de certificados; Import (Muy importante marcar las dos casillas de confiar). 
+
+Pasos:
+Desde la web bajarselo, y ejecutar el .sh
+Ir al local host que pone y descargar el certificado
 
 En Firefox también hay que instalar FoxyProxy. Ir a https://addons.mozilla.org/es-ES/firefox/addon/foxyproxy-standard/ y pulsar en el boton añadir. Una vez activado en Firefox, pulsar en FoxyProxy; 
 Opciones; Proxy; Añadir:
