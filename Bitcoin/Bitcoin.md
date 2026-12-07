@@ -38,6 +38,9 @@ docker run -d --name bitcoind-regtest ruimarinho/bitcoin-core -regtest=1 -server
 ```
 
 > ¿Qué hacen los parámetros `-regtest=1` y `-server=1`?
+**Respuesta**:
+`-regtest=1` inicia Bitcoin Core en modo de pruebas local (`regtest`), aislado de la red Bitcoin real y con bloques que se pueden minar bajo demanda. `-server=1` habilita el servidor JSON-RPC de `bitcoind`, para que clientes como `bitcoin-cli` puedan enviarle comandos.
+
 
 El parámetro `-fallbackfee` fija una comisión por defecto para las transacciones: en una red real la comisión se estima a partir de la actividad reciente de la red, pero en nuestra `regtest` local, recién creada, todavía no hay datos suficientes para hacer esa estimación.
 
@@ -54,6 +57,8 @@ docker exec -u bitcoin bitcoind-regtest bitcoin-cli -regtest getblockchaininfo
 ```
 
 > En el resultado anterior, ¿Cuántos bloques tiene la cadena? ¿Por qué?
+**Respuesta**:
+El campo `blocks` indica `0`: el nodo recién iniciado todavía no ha minado ningún bloque después del génesis. La cadena está en la altura 0, que corresponde al bloque génesis.
 
 Para no repetir `docker exec -u bitcoin bitcoind-regtest bitcoin-cli` en cada comando, puedes definir un alias en la terminal (sólo dura mientras la terminal esté abierta):
 
@@ -90,8 +95,10 @@ bitcoin-cli getaddressinfo $ADDR
 ```
 
 > ¿Qué campo contiene la clave pública?
+**Respuesta**: El campo `pubkey`.
 
 > ¿Qué campo contiene el resultado de aplicar funciones resumen a la clave pública?
+**Respuesta**: El campo `witness_program`. En esta dirección SegWit, contiene el resultado de aplicar SHA-256 y después RIPEMD-160 a la clave pública.
 
 Vamos a comprobar manualmente que esa dirección realmente se obtiene aplicando un resumen hash a la clave pública. Sustituye `PUBKEY` por el valor del campo `pubkey` obtenido arriba:
 
@@ -100,6 +107,7 @@ echo -n "PUBKEY" | xxd -r -p | openssl dgst -sha256 -binary | openssl dgst -rmd1
 ```
 
 > ¿Coincide el resultado con el campo `witness_program` de `getaddressinfo`? ¿Qué pasaría con la dirección si cambiase un solo carácter de la clave pública?
+**Respuesta**: Para comprobarlo, hay que sustituir `PUBKEY` por el valor hexadecimal real del campo `pubkey`. Con la clave de este ejemplo (`0398d5a7cec2489b360c576bfeb161568e2f25dbf14e33796530765c082a83b4ac`), el resultado es `2f4407770a24288f9d3e936a03284156e7732093`, que coincide con `witness_program`. 
 
 Tus claves privadas nunca deberían salir de tu monedero. Por defecto, un monedero de Bitcoin Core es un monedero "HD" (jerárquico determinista): a partir de una única clave privada maestra se derivan todas las direcciones. Para verla (**Sólo en este entorno de pruebas, nunca en un monedero real**):
 
@@ -108,6 +116,7 @@ bitcoin-cli listdescriptors true
 ```
 
 > En el campo `desc`, ¿Qué parte corresponde a la clave privada maestra (empieza por `tprv`)? Si alguien obtiene esa clave, ¿Qué puede hacer con los fondos asociados a todas las direcciones del monedero?
+**Respuesta**: Es la clave privada extendida: la cadena que empieza por `tprv` dentro de `desc` (el sufijo como `/0/*` o `/1/*` indica cómo derivar direcciones). Quien la obtenga puede derivar las claves privadas correspondientes, firmar transacciones y gastar los fondos de las direcciones derivadas de ella. Por eso nunca debe compartirse ni exponerse fuera de este laboratorio.
 
 ## Mineria y prueba de trabajo
 
@@ -118,6 +127,7 @@ bitcoin-cli generatetoaddress 101 $ADDR
 ```
 
 > ¿Por qué pedimos 101 bloques en vez de 1 (Pista: `bitcoin-cli getbalance`, y busca información sobre el "periodo de madurez" de las recompensas de minado)?
+**Respuesta**: La recompensa de cada bloque se incluye en una transacción coinbase y no se puede gastar hasta tener 100 confirmaciones. Al minar 101 bloques, la recompensa del primero ya alcanza esa madurez y aparece como saldo disponible; con solo 1 bloque, seguiría inmadura.
 
 Comprueba el saldo del monedero:
 
@@ -133,12 +143,16 @@ bitcoin-cli getblock $HASH_BLOCK
 ```
 
 > ¿Qué campo contiene el hash del bloque anterior (`previousblockhash`)? ¿Para qué sirve este campo?
+**Respuesta**: El campo es `previousblockhash`; en este bloque vale `1394ab8cb8af4de754833890042a9b9ee3e19082f18e853951439a11bc94f4e9`. Enlaza el bloque con el anterior y hace que cualquier cambio en un bloque previo altere los hashes de los bloques posteriores.
 
 > ¿Qué campo contiene el `nonce`? ¿Para qué se usa en la prueba de trabajo?
+**Respuesta**: El campo `nonce` contiene `0`. Es un valor que se cambia al buscar un hash de bloque que cumpla el objetivo de prueba de trabajo. En `regtest`, la dificultad es tan baja que este valor ya resulta válido.
 
 > ¿Qué campos reflejan la dificultad de minado (`bits`, `difficulty`)? ¿Por qué en `regtest` la dificultad es tan baja?
+**Respuesta**: Los campos son `bits` (`207fffff`), que codifica el objetivo de prueba de trabajo, y `difficulty` (`4.656542373906925e-10`), que expresa la dificultad relativa. En `regtest` se usa un objetivo muy fácil para poder generar bloques al instante durante las pruebas, sin competir con mineros de una red real.
 
 Siguiendo el campo `previousblockhash` de bloque en bloque, ¿A qué bloque se llega al final? Puedes automatizar el recorrido con un script, o hacerlo a mano varias veces.
+**Respuesta**: Se llega al bloque génesis, el bloque de altura `0` del que parte toda la cadena. En `regtest`.
 
 ## Transacciones y UTXOs
 
@@ -162,6 +176,7 @@ bitcoin-cli getmempoolentry $TXID
 ```
 
 > ¿Qué pasaría si, antes de confirmar esta transacción, intentásemos gastar las mismas monedas en otra transacción diferente (Doble gasto)? ¿Quién lo evita en una red real, donde sí hay varios mineros compitiendo?
+**Respuesta**: Las dos transacciones gastarían la misma UTXO, por lo que son incompatibles. Los nodos validan las transacciones y, por lo general, no mantienen ambas en su mempool; un minero puede incluir una de ellas en un bloque, pero no las dos en la misma cadena válida. No hay una autoridad central: los nodos aplican las reglas de consenso y la prueba de trabajo determina qué cadena válida prevalece. Una vez confirmada una de las transacciones, la otra ya no puede gastar esa UTXO.
 
 Mina un bloque para confirmar la transacción:
 
@@ -183,10 +198,13 @@ bitcoin-cli getrawtransaction $TXID true $HASH_BLOCK
 ```
 
 > ¿Cuántas entradas (`vin`) y cuántas salidas (`vout`) tiene la transacción?
+**Respuesta**: Tiene 1 entrada (`vin`) y 2 salidas (`vout`).
 
 > Una de las salidas va a `$ADDR_2`. ¿A qué dirección va la otra salida, y qué representa?
+**Respuesta**: La salida de 1.5 BTC va a `$ADDR_2` (`bcrt1qjx5vepl7ljcvxyd4gnn296nxlagn7thck8svj6`). La otra salida, de 48.49997180 BTC, va a `bcrt1qphuckcja76fqhq7gyy5qcmz22xnlly47srqjhz` y representa el cambio que vuelve al monedero emisor.
 
 > Calcula la diferencia entre el valor total de las entradas y el valor total de las salidas. ¿A qué corresponde esa diferencia?
+**Respuesta**: La entrada suma 50 BTC y las salidas suman 49.99997180 BTC; la diferencia es `0.00002820 BTC` (2,820 satoshis), que corresponde a la comisión pagada al minero.
 
 Una UTXO (Unspent Transaction Output, o salida de transacción no gastada) es la cantidad de bitcoin que queda disponible tras una transacción y que aún no se ha gastado. El saldo de una billetera no es un número único en una cuenta, sino la suma de todas las UTXO asociadas a sus direcciones.
 
@@ -241,9 +259,13 @@ alias bitcoin-cli="docker exec -u bitcoin bitcoind-explorer bitcoin-cli -regtest
 
 Después visita el explorador en <http://localhost:3002>.
 
+Esta parte me ha ido regular, veia la transaccion pero salia error en la web
+
 > Busca en el explorador un bloque y una transacción que hayas creado. ¿Coincide la información con la que obtenías mediante `bitcoin-cli`?
+**Respuesta**: Sí. El explorador consulta el mismo nodo, así que los datos del bloque y de la transacción (por ejemplo, altura, hash, entradas y salidas) deben coincidir con los mostrados por `bitcoin-cli`.
 
 > Navega hacia atrás, bloque a bloque, hasta llegar al bloque de altura 0. ¿Cómo se llama ese bloque especial?
+**Respuesta**: Se llama bloque génesis; es el primer bloque de la cadena.
 
 ![Bitcoin explorer](bitcoin_explorer_inicio.png)
 

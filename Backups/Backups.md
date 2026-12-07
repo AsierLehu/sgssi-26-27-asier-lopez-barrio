@@ -115,16 +115,6 @@ crontab -l
 
 Realizar las copias de seguridad en la misma máquina en la que está la información que deseamos preservar no es una buena idea. Lo mejor es realizar las copias en una máquina remota: usa la máquina remota de Google Cloud para hacer las copias de seguridad en ella mediante el protocolo SSH. Recrea los ejercicios de la primera sección sobre rsync, pero haz las copias de seguridad en el servidor remoto Google Cloud mediante SSH.
 
-Primero se configura una conexión por clave SSH y se comprueba que funciona:
-
-```bash
-ssh-keygen -t ed25519
-ssh-copy-id usuario@IP_SERVIDOR
-ssh usuario@IP_SERVIDOR
-```
-
-Después se crea en el servidor la carpeta donde se guardarán las copias:
-
 ```bash
 mkdir -p /var/tmp/Backups
 exit
