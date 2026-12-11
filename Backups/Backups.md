@@ -30,14 +30,15 @@ Sin `/` al final, rsync crea la propia carpeta `Seguridad` dentro de `Backups`. 
 * Ejecuta el siguiente comando, sustituyendo “fechaactual” por la fecha correspondiente en el formato indicado: `$ rsync -av --link-dest=/var/tmp/Backups/SeguridadLinkDest . /var/tmp/Backups/fechaactual`
 
 > ¿Qué hace exactamente ese comando? ¿Qué aparece en el directorio con la fecha actual? ¿Qué significan los parametros “/var/tmp/Backups/SeguridadLinkDest”,”.”, y “/var/tmp/Backups/fechaactual” que se usan en el comando?
-El comando crea una primera copia de seguridad completa en el directorio con la fecha actual: en él aparecen `a`, `b`, `c`, `d`, `e` y el nuevo `f`. `/var/tmp/Backups/SeguridadLinkDest` es el directorio de referencia para el vínculo duro, `.` representa el contenido de la carpeta `Seguridad` y `/var/tmp/Backups/fechaactual` es el destino de la copia.
+El comando crea una primera copia de seguridad completa en el directorio con la fecha actual: en él aparecen `a`, `b`, `c`, `d`, `e` y el nuevo `f`. 
+`/var/tmp/Backups/SeguridadLinkDest` es el directorio de referencia para el vínculo duro, `.` representa el contenido de la carpeta `Seguridad` y `/var/tmp/Backups/fechaactual` es el destino de la copia. SeguridadLinkDest de momento se queda vacía.
 
 * En el directorio `Seguridad` borra el archivo `c`, añade cambios a los ficheros `a` y `e`, y crea un archivo llamado `g` (`$ echo "G" > G`).
 * Vamos a simular el paso del tiempo. Crea dentro de la carpeta `Backups` una carpeta cuyo nombre sea la fecha de mañana en formato aaaa-mm-dd.
 * Situáte mediante la terminal en el directorio `Seguridad` y ejecuta el siguiente comando, sustituyendo “fechamañana” por la fecha correspondiente en el formato indicado: `$ rsync -av --link-dest=/var/tmp/Backups/fechaactual . /var/tmp/Backups/fechamañana`.
 
 > ¿Qué se encuentra en el directorio con la fecha de mañana? ¿Qué ha ocurrido y por qué?
-La copia de mañana contiene el estado actualizado de `Seguridad`: `c` ya no está, `a` y `e` tienen los cambios nuevos y `g` ha sido creado. Los demás archivos sin cambios usan enlaces duros a la copia anterior mediante `--link-dest`, por lo que la copia incremental no duplica sus datos.
+Si el destino estaba vacío, la copia de mañana contiene `a`, `b`, `d`, `e`, `f` y `g`, pero no `c`. Es decir, se ha hecho un backup de forma correcta. 
 
 * Modifica el contenido del archivo `g`.
 
@@ -45,12 +46,18 @@ La copia de mañana contiene el estado actualizado de `Seguridad`: `c` ya no est
 Primero se crea el destino y después se usa `rsync` indicando la copia de mañana como referencia:
 
 ```bash
-mkdir /var/tmp/Backups/fechapasadomañana
 rsync -av --link-dest=/var/tmp/Backups/fechamañana . /var/tmp/Backups/fechapasadomañana
 ```
 Solo `g` se copiará como contenido nuevo si su contenido ha cambiado; el resto se enlazará con la copia anterior.
 
 * Borra todo el contenido del directorio `Seguridad`.
+
+### COMPROBACIÓN
+
+SI hacemos: ls -li /var/tmp/Backups/fechamañana /var/tmp/Backups/fechapasadomañana
+
+Veremos que los archivos tienen el mismo inodo, excepto G que desde la última copia lo hemos cambiado, lo que hace que se guarde como archivo nuevo y no como enlace a uno anterior.
+
 
 > ¿Qué comandos son necesarios para restaurar el contenido completo a partir de la penúltima de las copias de seguridad (La que tiene fecha de mañana)?
 Desde el directorio padre de `Seguridad`, o con las rutas completas, se restaura con:
