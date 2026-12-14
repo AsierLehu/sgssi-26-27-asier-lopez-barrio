@@ -38,6 +38,8 @@ Content-Type: image/png
 <?php system('cat /home/carlos/secret'); ?>
 PNG
 ...  
+IMPORTANTE: <?php system('cat /home/carlos/secret'); ?> ES EL PAYLOAD, LA FUNCION SYSTEM HARÁ QUE AL CARGAR EL ARCHIVO PHP, SE EJECUTE EL COMANDO
+
 ```
 
 Enviar la petición. Nos responde:
@@ -61,6 +63,39 @@ Volver al navegador, y volver a poner la URL de la imagen, pero con extensión `
 Al abrir el archivo lo ejecuta como si fuese PHP y lee el secreto. Copiar el secreto y meterlo en "Submit solution" de vuelta en el laboratorio. Debería contestar "Congratulations, you solved the lab!"
 
 
-## RESULTADO
+## Resultado
 
 He hecho todos los pasos pero me dice todo el rato que es el secreto no es correcto, así se queda
+
+
+## Cómo se evitaría
+
+Para evitar que un atacante navegue por el sistema de archivos del servidor mediante **Path Traversal**, se pueden aplicar las siguientes defensas:
+
+### Evitar nombres de archivo directos en la URL
+
+La medida más segura es identificar los archivos mediante un ID numérico o un índice almacenado en una base de datos. Por ejemplo:
+
+- `/image?id=27`
+
+En lugar de utilizar el nombre físico del archivo:
+
+- `filename=27.jpg`
+
+El servidor traduce el ID internamente, por lo que el usuario no puede controlar directamente la ruta del archivo.
+
+### Canonicalizar la ruta y validar el directorio base
+
+Si es imprescindible recibir el nombre del archivo, el servidor debe:
+
+1. Resolver la ruta absoluta y real del archivo en el disco. Para ello, hay que eliminar las secuencias `../`, los enlaces simbólicos y las posibles codificaciones mediante funciones nativas como `realpath()` en PHP o `Path.normalize()` y `getCanonicalPath()` en Java/Node.js.
+
+2. Comprobar que la ruta final comienza exactamente por la carpeta pública permitida, por ejemplo `/var/www/images/`. Si la ruta sale de ese directorio, la petición se debe rechazar.
+
+### Evitar decodificaciones múltiples
+
+Hay que asegurarse de que la aplicación no decodifique parámetros que el servidor web (Apache/Nginx) o el framework ya hayan decodificado previamente.
+
+### Aplicar el principio de mínimo privilegio
+
+El proceso del servidor web debe ejecutarse con un usuario del sistema operativo con permisos restringidos. De este modo, aunque exista un fallo, el usuario no tendrá permisos de lectura sobre archivos críticos del sistema.
