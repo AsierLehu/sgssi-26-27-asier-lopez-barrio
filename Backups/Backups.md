@@ -102,15 +102,14 @@ crontab -e
 Y se añade la siguiente línea, sustituyendo la ruta por la ubicación real del repositorio:
 
 ```cron
-0 12 * * * /home/usuario/sgssi-26-27-asier-lopez-barrio/Backups/backup_incremental.sh
+0 12 * * * /home/asier/sgssi/sgssi-26-27-asier-lopez-barrio/Backups/backup_incremental.sh
 ```
 
 El script toma `$HOME/Seguridad` como origen, por lo que también debe añadirse al archivo Cron una variable si el entorno no define `HOME`:
 
 ```cron
 HOME=/home/usuario
-0 12 * * * /home/usuario/sgssi-26-27-asier-lopez-barrio/Backups/backup_incremental.sh
-```
+0 12 * * * /home/asier/sgssi/sgssi-26-27-asier-lopez-barrio/Backups/backup_incremental.sh
 
 Para comprobar que la tarea quedó registrada:
 
@@ -122,9 +121,10 @@ crontab -l
 
 Realizar las copias de seguridad en la misma máquina en la que está la información que deseamos preservar no es una buena idea. Lo mejor es realizar las copias en una máquina remota: usa la máquina remota de Google Cloud para hacer las copias de seguridad en ella mediante el protocolo SSH. Recrea los ejercicios de la primera sección sobre rsync, pero haz las copias de seguridad en el servidor remoto Google Cloud mediante SSH.
 
+Para copiar el contenido de `Seguridad` al servidor remoto, sustituye `usuario` y `IP_SERVIDOR` por los datos de tu máquina virtual:
+
 ```bash
-mkdir -p /var/tmp/Backups
-exit
+rsync -avz -e ssh "$HOME/Seguridad/" usuario@IP_SERVIDOR:/var/tmp/Backups/Seguridad/
 ```
 
 > ¿En qué cambia el comando rsync sobre SSH?
@@ -181,3 +181,6 @@ scp "$HOME/Seguridad/a" usuario@IP_SERVIDOR:/var/tmp/Backups/
 ```
 
 A diferencia de rsync, `cp` y `scp` no seleccionan automáticamente solo los cambios ni crean copias incrementales con enlaces duros.
+
+
+ESTA ÚLTIMA PARTE HECHA Y VA TODO PERFECTO
